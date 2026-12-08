@@ -1,0 +1,11 @@
+Examples: 24996
+C=1   val acc 0.8496
+C=2   val acc 0.8556
+C=4   val acc 0.8628
+C=8   val acc 0.8656
+C=16  val acc 0.8640
+
+Best C=8 | test acc 0.8604
+  test acc on url_train links: 0.9479
+  test acc on extra_train links: 0.8396
+Saved ./model.pt
