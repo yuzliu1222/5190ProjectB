@@ -17,17 +17,18 @@ CHAR_NGRAMS = (2, 3, 4, 5)
 
 
 def _words(text: str) -> List[str]:
-    # Lowercase and keep only letters (digit words are already removed in preprocess)
+    # Lowercase and keep only letters
     return re.findall(r"[a-z]+", text.lower())
 
 
 def _hash(feature: str) -> int:
-    # Stable hash (same on every machine / Python run)
+    # Stable hash
     return zlib.crc32(feature.encode("utf-8")) % NUM_BUCKETS
 
 
 def text_to_features(text: str) -> dict:
-    """Headline -> {bucket id: count}.
+    """
+    Headline -> {bucket id: count}.
 
     Features: word unigrams, word bigrams and character n-grams (2-5)
     inside each word. Char n-grams help with unseen word forms
@@ -53,16 +54,17 @@ def text_to_features(text: str) -> dict:
 
 
 class NewsClassifier(nn.Module):
-    """Logistic regression on hashed TF-IDF features (words + bigrams + char n-grams).
+    """
+    Logistic regression on hashed TF-IDF features (words + bigrams + char n-grams).
 
     p(class | x) = softmax(W x + b), where x is the L2-normalized
-    TF-IDF vector of the headline. Weights are trained in train_v2.py.
+    TF-IDF vector of the headline.
     """
 
     def __init__(self):
         super().__init__()
         self.linear = nn.Linear(NUM_BUCKETS, 2)
-        # IDF value of every bucket, learned from the training data (saved in model.pt)
+        # IDF value of every bucket, learned from the training data
         self.register_buffer("idf", torch.ones(NUM_BUCKETS))
 
     def texts_to_sparse(self, texts) -> torch.Tensor:
@@ -73,7 +75,7 @@ class NewsClassifier(nn.Module):
             if not feats:
                 continue
             ids = list(feats.keys())
-            # sublinear tf: 1 + log(count), times idf
+            # sublinear tf
             v = [(1.0 + math.log(c)) * float(self.idf[j]) for j, c in zip(ids, feats.values())]
             norm = math.sqrt(sum(x * x for x in v)) or 1.0
             rows += [i] * len(ids)

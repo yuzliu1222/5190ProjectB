@@ -1,8 +1,5 @@
-"""Train the v2 logistic regression (words + bigrams + char n-grams).
-
-Usage (run inside this folder, the csv files are in this folder too):
-    python train_v2.py                    # url_train + extra_train_2025, each url_train link counted 6x
-    python train_v2.py --url-weight 3     # count each url_train link 3x instead
+"""
+Train the v2 logistic regression (words + bigrams + char n-grams).
 """
 import argparse
 import math
@@ -33,7 +30,6 @@ def load(csv_path, source):
 
 
 def to_counts(texts):
-    # Raw count matrix (N, NUM_BUCKETS)
     r, c, v = [], [], []
     for i, t in enumerate(texts):
         for j, cnt in text_to_features(t).items():
@@ -42,7 +38,7 @@ def to_counts(texts):
 
 
 def fit_idf(counts):
-    # Smooth idf, same formula as sklearn TfidfVectorizer
+    # Smooth idf
     n = counts.shape[0]
     df = np.bincount(counts.indices, minlength=NUM_BUCKETS)
     return np.log((1 + n) / (1 + df)) + 1.0
@@ -86,13 +82,13 @@ def main():
                    ignore_index=True)
     print("Examples:", len(df))
 
-    # 80/10/10 split, stratified by source + label (same split idea as train_baseline.py)
+    # 80/10/10 split, stratified by source + label
     g = df.source + "_" + df.y.astype(str)
     tr, rest = train_test_split(df, test_size=0.2, random_state=args.seed, stratify=g)
     va, te = train_test_split(rest, test_size=0.5, random_state=args.seed,
                               stratify=g.loc[rest.index])
 
-    # Choose C (inverse regularization strength) on the validation set
+    # Choose C on the validation set
     best_C, best_acc = None, -1
     for C in [1, 2, 4, 8, 16]:
         clf, idf = train_lr(tr, C, args.url_weight, args.fox_weight)

@@ -8,7 +8,7 @@ from typing import List, Tuple
 from urllib.parse import urlparse, unquote
 
 def _link_to_text(path: str) -> str:
-        # Take last segments, split on -, _, and decode
+    # Take last segments, split on -, _, and decode
     segments = [seg for seg in path.split("/") if seg]
     if not segments:
         return ""
